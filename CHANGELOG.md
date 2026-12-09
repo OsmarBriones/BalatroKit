@@ -4,6 +4,15 @@ All notable changes to BalatroKit are recorded here. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+### Fixed
+
+- `create-mod.ps1` and `package-mod.ps1` run on Windows PowerShell 5.1: they no longer call `[IO.Path]::GetRelativePath`, which .NET Framework lacks.
+- Template `.luacheckrc` knows the game's `DynaText` global (used by UI elements such as title screen text).
+
+## [0.1.0] - 2026-12-09
+
 ### Added
 
 - Initial workspace context and methodology for Balatro mods (Steamodded + Lovely) managed with PAWS.

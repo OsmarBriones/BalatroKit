@@ -20,7 +20,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$templateRoot = Resolve-Path (Join-Path $PSScriptRoot '../../../template')
+$templateRoot = (Resolve-Path (Join-Path $PSScriptRoot '../../../template')).Path
 if (-not (Test-Path $ModPath)) { New-Item -ItemType Directory -Path $ModPath | Out-Null }
 $mod = (Resolve-Path $ModPath).Path
 
@@ -43,7 +43,8 @@ function Expand-Tokens([string]$text) {
 
 $binary = @('.png', '.jpg', '.ogg', '.wav', '.ttf')
 foreach ($file in Get-ChildItem -Path $templateRoot -File -Recurse -Force) {
-  $relative = [System.IO.Path]::GetRelativePath($templateRoot, $file.FullName)
+  # Substring, not [IO.Path]::GetRelativePath: Windows PowerShell 5.1 (.NET Framework) lacks it.
+  $relative = $file.FullName.Substring($templateRoot.Length).TrimStart('\', '/')
   $target = Join-Path $mod (Expand-Tokens $relative)
   if (Test-Path $target) { Write-Host "Kept existing $relative"; continue }
   New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
