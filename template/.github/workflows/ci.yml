@@ -11,12 +11,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - uses: leafo/gh-actions-lua@v11
-        with:
-          luaVersion: "luajit-2.1"
-      - uses: leafo/gh-actions-luarocks@v5
       - name: Install tools
-        run: luarocks install busted && luarocks install luacheck
+        # Ubuntu packages: luarocks under LuaJIT cannot load the luarocks.org manifest.
+        run: sudo apt-get update -q && sudo apt-get install -y -q luajit lua-busted lua-check
       - name: Quick tests
         run: luacheck . && busted
       - name: Full checks
