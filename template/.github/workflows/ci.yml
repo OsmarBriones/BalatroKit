@@ -1,0 +1,24 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: leafo/gh-actions-lua@v11
+        with:
+          luaVersion: "luajit-2.1"
+      - uses: leafo/gh-actions-luarocks@v5
+      - name: Install tools
+        run: luarocks install busted && luarocks install luacheck
+      - name: Quick tests
+        run: luacheck . && busted
+      - name: Full checks
+        shell: pwsh
+        run: ./external/BalatroKit/skills/package-mod/scripts/package-mod.ps1 -ModPath . -DryRun

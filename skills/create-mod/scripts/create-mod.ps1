@@ -1,0 +1,67 @@
+<#
+.SYNOPSIS
+  Applies the BalatroKit mod template to a folder (normally a PAWS project just created by paws-setup)
+  and links BalatroKit as the submodule external/BalatroKit.
+.DESCRIPTION
+  Does not create the GitHub repository and does not push: paws-setup does that after the person's explicit yes.
+  Existing files are never overwritten.
+.EXAMPLE
+  pwsh -File BalatroKit/skills/create-mod/scripts/create-mod.ps1 -ModPath Balatro_Mods/Balatro-LuckyCat `
+    -ModName LuckyCat -Prefix lcat -Description "A joker that ..."
+#>
+[CmdletBinding()]
+param(
+  [Parameter(Mandatory)][string]$ModPath,
+  [Parameter(Mandatory)][ValidatePattern('^[A-Z][A-Za-z0-9]+$')][string]$ModName,
+  [Parameter(Mandatory)][ValidatePattern('^[a-z][a-z0-9_]{1,11}$')][string]$Prefix,
+  [Parameter(Mandatory)][ValidateLength(1, 250)][string]$Description,
+  [string]$DisplayName,
+  [string]$KitUrl = 'https://github.com/OsmarBriones/BalatroKit.git'
+)
+
+$ErrorActionPreference = 'Stop'
+$templateRoot = Resolve-Path (Join-Path $PSScriptRoot '../../../template')
+if (-not (Test-Path $ModPath)) { New-Item -ItemType Directory -Path $ModPath | Out-Null }
+$mod = (Resolve-Path $ModPath).Path
+
+# LuckyCat -> lucky_cat ; display name defaults to "Lucky Cat".
+$id = ($ModName -creplace '(?<=[a-z0-9])([A-Z])', '_$1').ToLowerInvariant()
+if (-not $DisplayName) { $DisplayName = $ModName -creplace '(?<=[a-z0-9])([A-Z])', ' $1' }
+$repoName = "Balatro-$ModName"
+
+$tokens = @{
+  '__MOD_ID__'      = $id
+  '__MOD_NAME__'    = $DisplayName
+  '__PREFIX__'      = $Prefix
+  '__DESCRIPTION__' = $Description.Replace('"', '\"')
+  '__REPO_NAME__'   = $repoName
+}
+function Expand-Tokens([string]$text) {
+  foreach ($key in $tokens.Keys) { $text = $text.Replace($key, $tokens[$key]) }
+  return $text
+}
+
+$binary = @('.png', '.jpg', '.ogg', '.wav', '.ttf')
+foreach ($file in Get-ChildItem -Path $templateRoot -File -Recurse -Force) {
+  $relative = [System.IO.Path]::GetRelativePath($templateRoot, $file.FullName)
+  $target = Join-Path $mod (Expand-Tokens $relative)
+  if (Test-Path $target) { Write-Host "Kept existing $relative"; continue }
+  New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
+  if ($binary -contains $file.Extension.ToLowerInvariant()) {
+    Copy-Item $file.FullName $target
+  } else {
+    Set-Content -Path $target -Value (Expand-Tokens (Get-Content $file.FullName -Raw)) -NoNewline
+  }
+}
+
+Push-Location $mod
+try {
+  if (-not (Test-Path '.git')) { git init -b main | Out-Null }
+  if (-not (Test-Path 'external/BalatroKit')) {
+    git submodule add $KitUrl external/BalatroKit
+  }
+  Write-Host "Mod '$DisplayName' ($id, prefix $Prefix) is ready in $mod." -ForegroundColor Green
+  Write-Host 'Next: luacheck . && busted, then the PAWS definition phase.'
+} finally {
+  Pop-Location
+}
