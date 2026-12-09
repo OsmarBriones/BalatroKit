@@ -41,17 +41,35 @@ function Expand-Tokens([string]$text) {
   return $text
 }
 
+# UTF-8 without BOM on every PowerShell: Windows PowerShell 5.1's Set-Content writes the ANSI code page.
+function Write-Utf8NoBom([string]$Path, [string]$Text) {
+  [System.IO.File]::WriteAllText($Path, $Text, [System.Text.UTF8Encoding]::new($false))
+}
+
 $binary = @('.png', '.jpg', '.ogg', '.wav', '.ttf')
 foreach ($file in Get-ChildItem -Path $templateRoot -File -Recurse -Force) {
   # Substring, not [IO.Path]::GetRelativePath: Windows PowerShell 5.1 (.NET Framework) lacks it.
   $relative = $file.FullName.Substring($templateRoot.Length).TrimStart('\', '/')
   $target = Join-Path $mod (Expand-Tokens $relative)
-  if (Test-Path $target) { Write-Host "Kept existing $relative"; continue }
+  if (Test-Path $target) {
+    if ($file.Name -eq '.gitignore') {
+      # PAWS creates its own .gitignore first: add the template's entries it lacks instead of skipping them.
+      $existing = @(Get-Content $target -Encoding UTF8)
+      $missing = @(Get-Content $file.FullName -Encoding UTF8 | Where-Object { $_ -and $existing -notcontains $_ })
+      if ($missing.Count -gt 0) {
+        $text = (Get-Content $target -Raw -Encoding UTF8).TrimEnd() + "`n" + ($missing -join "`n") + "`n"
+        Write-Utf8NoBom $target $text
+        Write-Host "Added to existing .gitignore: $($missing -join ', ')"
+      }
+      continue
+    }
+    Write-Host "Kept existing $relative"; continue
+  }
   New-Item -ItemType Directory -Path (Split-Path $target -Parent) -Force | Out-Null
   if ($binary -contains $file.Extension.ToLowerInvariant()) {
     Copy-Item $file.FullName $target
   } else {
-    Set-Content -Path $target -Value (Expand-Tokens (Get-Content $file.FullName -Raw)) -NoNewline
+    Write-Utf8NoBom $target (Expand-Tokens (Get-Content $file.FullName -Raw -Encoding UTF8))
   }
 }
 

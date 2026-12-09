@@ -37,15 +37,15 @@ if ($Log) {
   $latest = Get-ChildItem -Path $logDir -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $latest) { Write-Warning "No Lovely log found in '$logDir'."; exit 1 }
   Write-Host "== $($latest.FullName)"
-  Get-Content $latest.FullName -Tail 200
+  Get-Content $latest.FullName -Tail 200 -Encoding UTF8
   exit 0
 }
 
 $mod = (Resolve-Path $ModPath).Path
 $metaFile = Get-ChildItem -Path $mod -Filter '*.json' -File |
-  Where-Object { (Get-Content $_.FullName -Raw | ConvertFrom-Json).main_file } | Select-Object -First 1
+  Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).main_file } | Select-Object -First 1
 if (-not $metaFile) { Write-Error 'No Steamodded metadata file found in the mod folder.' }
-$id = (Get-Content $metaFile.FullName -Raw | ConvertFrom-Json).id
+$id = (Get-Content $metaFile.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).id
 $target = Join-Path $modsDir $id
 
 if (Test-Path $target) {

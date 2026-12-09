@@ -29,7 +29,7 @@ $meta = $null
 $metaFile = $null
 foreach ($file in $metaFiles) {
   try {
-    $candidate = Get-Content $file.FullName -Raw | ConvertFrom-Json
+    $candidate = Get-Content $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($candidate.PSObject.Properties.Name -contains 'main_file') { $meta = $candidate; $metaFile = $file; break }
   } catch { Fail "Invalid JSON in $($file.Name): $($_.Exception.Message)" }
 }
@@ -55,7 +55,7 @@ if (-not $meta) {
     if ($sibling.FullName -eq $mod) { continue }
     foreach ($other in Get-ChildItem -Path $sibling.FullName -Filter '*.json' -File -ErrorAction SilentlyContinue) {
       try {
-        $otherMeta = Get-Content $other.FullName -Raw | ConvertFrom-Json
+        $otherMeta = Get-Content $other.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($otherMeta.main_file -and $otherMeta.prefix -eq $meta.prefix) { Fail "Prefix '$($meta.prefix)' is already used by $($sibling.Name)." }
       } catch { }
     }
