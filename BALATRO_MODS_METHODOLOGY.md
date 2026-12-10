@@ -23,7 +23,7 @@ and this section is the adapter between the two.
 | Design phase (`paws-design`) | Seeds `docs/architecture.md`, `docs/coding-standards.md` and `docs/testing-standards.md` from sections 5 to 8 of this document. The UI design task becomes "card art and in-game look" (section 7) |
 | `quickTest` | `luacheck . && busted` |
 | `fullTest` | `luacheck . && busted && pwsh -File external/BalatroKit/skills/package-mod/scripts/package-mod.ps1 -ModPath . -DryRun` |
-| `run` / local environment | `install-mod` links the mod into the Mods folder; the person opens the game |
+| `run` / local environment | `install-mod` links the mod into the r2modman `Debug` profile (or the Mods folder); the person opens the game |
 | Local verify (smoke) | `package-mod -DryRun` (metadata, assets, Lua syntax) |
 | Staging | Tag `vX.Y.Z-rc.N`: CI builds the zip and creates a GitHub pre-release |
 | Production | Tag `vX.Y.Z`: CI creates the GitHub release; then the Balatro Mod Index picks the version up (section 10) |
@@ -148,6 +148,23 @@ check.
 
 `BALATRO_MODS_DIR` overrides it. Logs are in the Lovely log folder next to the
 Mods folder (`Mods/lovely/log`); `install-mod -Log` prints the newest one.
+
+**r2modman test profile.** For testing while developing, mods also live in an r2modman
+profile named `Debug` (the same convention as R.E.P.O. mods). r2modman runs Balatro with
+Lovely's `--mod-dir` pointing at the profile's own `mods` folder, so that profile holds
+Steamodded (installed through r2modman) and the mods under development, apart from the
+mods a Steam launch loads. `install-mod -Profile Debug` links the working copy there;
+because Lua is not compiled, a saved edit is live on the next game start with no deploy
+step. `create-mod` does it for every new mod when the profile exists.
+
+| Platform | r2modman profile folder |
+|---|---|
+| Windows | `%AppData%\r2modmanPlus-local\Balatro\profiles\<Profile>` |
+| macOS | `~/Library/Application Support/r2modmanPlus-local/Balatro/profiles/<Profile>` |
+| Linux | `~/.config/r2modmanPlus-local/Balatro/profiles/<Profile>` |
+
+`R2MODMAN_DATA_DIR` overrides the `r2modmanPlus-local` part when r2modman has a custom
+data folder. `install-mod -Log -Profile Debug` reads that profile's Lovely log.
 
 ## 10. Release and distribution
 

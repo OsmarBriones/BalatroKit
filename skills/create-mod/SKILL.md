@@ -24,7 +24,8 @@ Read `BALATRO_MODS_WORKSPACE.md` first. Run from the `Balatro_Mods/` folder.
    ```
 
    It never overwrites files PAWS created, renames the metadata to `<id>.json`, fills the
-   placeholders and adds `external/BalatroKit` as a submodule.
+   placeholders, adds `external/BalatroKit` as a submodule and, when the r2modman `Debug`
+   profile exists, links the mod into it (`install-mod -Profile Debug`; methodology section 9).
 4. **Repository settings** (after the remote exists): add the topic
    `gh repo edit OsmarBriones/Balatro-<ModName> --add-topic balatro-mod`. If the mod will be on
    Thunderstore and `THUNDERSTORE_TOKEN` is set, `gh secret set THUNDERSTORE_TOKEN` (never print it).
