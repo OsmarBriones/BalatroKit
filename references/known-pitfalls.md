@@ -17,3 +17,5 @@ mod and before finishing a task; add an entry when a new problem costs time.
 | Lovely installed by hand (`winmm.dll` next to `Balatro.exe`) and through r2modman | Both may try to load; if an r2modman launch logs Lovely twice or crashes at start, move the hand-installed `winmm.dll` to a backup folder (Steam launches then run unmodded) |
 | `math.random` in effects | Breaks seeded runs; use `pseudorandom` with a key |
 | Lua 5.2+ syntax (`goto`, `//`, `<const>`) | Balatro runs LuaJIT (5.1): `luacheck` with `std = "luajit"` catches it |
+| Reading `G.GAME.current_round.voucher` as a key | Under Steamodded it is a table (a list of keys plus a `spawn` map), filled by `SMODS.get_next_vouchers()`; read the list, never compare it to a string |
+| Changing the state a run starts in from an event | Set `G.STATE` and `G.STATE_COMPLETE = false` right after the original `Game:start_run` returns : the first `Game:update` after it builds whatever `G.STATE` names (the blind select by default) |

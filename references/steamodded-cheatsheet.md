@@ -9,6 +9,16 @@ See `BALATRO_MODS_METHODOLOGY.md` section 4.1. Dependency constraints:
 `Steamodded (>=1.*)`, `Lovely (>=0.6)`, `SomeMod (==1.0.*)`, `A | B` (either),
 `>>`/`<<` strict, `~` marks pre-releases.
 
+## Mod-level config and hooks
+
+| Item | How |
+|---|---|
+| Default config | `config.lua` at the mod root returns a table (`return { bonus_money = 100 }`); Steamodded loads it into `SMODS.current_mod.config` and saves changes to `config/<id>.jkr`. `package-mod` ships `config.lua` |
+| Config tab | `SMODS.current_mod.config_tab = function() return { n = G.UIT.ROOT, ... } end`; widgets such as `create_slider({ ref_table = mod.config, ref_value = "key", min, max, decimal_places })` and `create_toggle` write straight into the config. A slider can store fractions: round when reading |
+| Mod `calculate` | `SMODS.current_mod.calculate = function(self, context) ... end` receives every context (for example `context.ending_shop`), with no joker needed |
+| Run state | Keep it in `G.GAME.<prefix>_<name>`: it is saved with the run, so a run continued from a save keeps it |
+| New run vs continued | A hook on `Game:start_run(args)` sees `args.savetext` only when a saved run is being continued |
+
 ## Common objects
 
 | Object | Key prefix in localization | Notes |

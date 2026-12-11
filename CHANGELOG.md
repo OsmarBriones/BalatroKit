@@ -4,6 +4,17 @@ All notable changes to BalatroKit are recorded here. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- Steamodded cheat sheet: mod-level `config.lua`, `config_tab` with `create_slider`, mod `calculate`, run state in `G.GAME`, new vs continued runs (learned from Balatro-ShoppingSpree).
+- Known pitfalls: Steamodded's `current_round.voucher` table; when to change the state a new run starts in.
+
+### Changed
+
+- Template `.luacheckrc`: a mod may set fields on `SMODS.current_mod` (`calculate`, `config_tab`) while the rest of `SMODS` stays read-only; knows the game's `create_slider`.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added
