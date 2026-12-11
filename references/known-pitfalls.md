@@ -13,5 +13,7 @@ mod and before finishing a task; add an entry when a new problem costs time.
 | Committing extracted game code | Never: it is copyrighted. Read it in `reference/` only |
 | Linking the whole repository into the Mods folder loads extra `.json` files | Steamodded logs "Found invalid metadata JSON file ..., ignoring" for `.paws/*.json` and `.claude/*.json`: harmless. Keep only the SMODS metadata `.json` at the repository root; if a real conflict appears, use `install-mod -Copy` |
 | Looking for Lovely's `version.dll` | Since Lovely 0.10 the Windows file next to `Balatro.exe` is `winmm.dll` (older releases used `version.dll`); deleting it uninstalls Lovely |
+| Deleting or resetting an r2modman profile that holds a linked mod | Run `install-mod -Remove -Profile <name>` first, so nothing r2modman does can reach the working copy through the link |
+| Lovely installed by hand (`winmm.dll` next to `Balatro.exe`) and through r2modman | Both may try to load; if an r2modman launch logs Lovely twice or crashes at start, move the hand-installed `winmm.dll` to a backup folder (Steam launches then run unmodded) |
 | `math.random` in effects | Breaks seeded runs; use `pseudorandom` with a key |
 | Lua 5.2+ syntax (`goto`, `//`, `<const>`) | Balatro runs LuaJIT (5.1): `luacheck` with `std = "luajit"` catches it |

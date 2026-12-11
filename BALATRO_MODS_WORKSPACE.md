@@ -34,7 +34,7 @@ Inside a mod, BalatroKit is the submodule `external/BalatroKit`.
 - **No game code in repositories.** Balatro's source (from `Balatro.exe`) is copyrighted: it may be extracted to `reference/` for reading, never committed, quoted at length or redistributed. Lovely patches target it by pattern instead.
 - **Prefer the SMODS API over Lovely patches.** A Lovely patch (`lovely.toml` or `lovely/*.toml`) is used only when no SMODS object, hook or `calculate` context can do the job; each patch is documented in `ARCHITECTURE.md` with why.
 - **Tests:** `quick` = `luacheck` + `busted` (pure logic tested against a stub of SMODS), `full` = `quick` + metadata and asset validation + packaging dry run. In-game checks cannot be run by an agent: each one becomes a PAWS `human` pending item, asked for together at the end of a phase.
-- **Environments (PAWS `desktop-app` mapping):** `local` = the mod linked into the game's Mods folder (`install-mod`); `staging` = GitHub pre-release `vX.Y.Z-rc.N` with the exact zip; `production` = GitHub release `vX.Y.Z`, then the Balatro Mod Index (and Thunderstore when enabled). Rollback = a patch release restoring the previous code.
+- **Environments (PAWS `desktop-app` mapping):** `local` = the mod linked into the r2modman `Debug` profile or the game's Mods folder (`install-mod`); `staging` = GitHub pre-release `vX.Y.Z-rc.N` with the exact zip; `production` = GitHub release `vX.Y.Z`, then the Balatro Mod Index (and Thunderstore when enabled). Rollback = a patch release restoring the previous code.
 - **Author identity:** the visible author is `Osmar Briones` (metadata `author`, README credits). The prefix and `id` are technical identifiers only.
 - **Player-facing README** (what players see and do, no code terms) and **technical `ARCHITECTURE.md`** (objects, hooks, patches, state). README has an `## Issues & Bug Reports` section pointing to the repository's GitHub Issues.
 - **Versioning:** changes stay under `## [Unreleased]` in `CHANGELOG.md`; the version in the metadata is only bumped by `publish-mod` when the person asks for a release.
@@ -48,7 +48,7 @@ Inside a mod, BalatroKit is the submodule `external/BalatroKit`.
 | `refine-mod-concept` | Turn a raw idea into a complete Mod Concept Specification (cards, effects, numbers, edge cases) |
 | `create-mod` | Create the PAWS project, apply the template, create the GitHub repository, link BalatroKit |
 | `develop-mod` | Implement the plan with SMODS, tests first, docs in sync |
-| `install-mod` | Link or copy the mod into the game's Mods folder for local testing, and remove it |
+| `install-mod` | Link or copy the mod into the r2modman `Debug` profile or the game's Mods folder for local testing, and remove it |
 | `package-mod` | Validate metadata and assets and build `dist/<id>.zip` |
 | `publish-mod` | Release: changelog promotion, version sync, tag, GitHub release, Mod Index entry |
 | `generate-test-battery` | Produce the in-game checklist that becomes `human` pending items |

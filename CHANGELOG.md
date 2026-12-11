@@ -4,6 +4,14 @@ All notable changes to BalatroKit are recorded here. Versions follow SemVer.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+### Added
+
+- r2modman test profile: `install-mod -Profile <name>` links (or with `-Copy` copies) a mod into `<r2modman data>/Balatro/profiles/<name>/mods`, removes it, and reads that profile's Lovely log. `R2MODMAN_DATA_DIR` overrides the data folder.
+- `create-mod.ps1` links each new mod into the `Debug` profile when it exists (`-TestProfile` changes or disables it), like RepoKit's PostBuild deploy.
+- Methodology section 9 documents the `Debug` profile; known pitfalls cover profile resets and a hand-installed Lovely next to r2modman's.
+
 ## [0.1.1] - 2026-12-09
 
 ### Fixed

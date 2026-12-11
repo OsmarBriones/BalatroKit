@@ -1,18 +1,27 @@
 <#
 .SYNOPSIS
-  Links (or copies) a mod into Balatro's Mods folder for local testing, removes it, or shows the newest Lovely log.
+  Links (or copies) a mod for local testing into Balatro's Mods folder or an r2modman
+  profile, removes it, or shows the newest Lovely log.
+.DESCRIPTION
+  Without -Profile the target is the game's own Mods folder (BALATRO_MODS_DIR or the
+  platform default). With -Profile it is <r2modman data>/Balatro/profiles/<Profile>/mods,
+  the folder r2modman passes to Lovely with --mod-dir. A link keeps the profile in step
+  with the working copy: saved edits apply on the next game start, with no deploy step.
 .EXAMPLE
-  pwsh -File external/BalatroKit/skills/install-mod/scripts/install-mod.ps1 -ModPath .
-  pwsh -File ... -ModPath . -Copy
-  pwsh -File ... -ModPath . -Remove
-  pwsh -File ... -Log
+  powershell -File external/BalatroKit/skills/install-mod/scripts/install-mod.ps1 -ModPath .
+  powershell -File ... -ModPath . -Copy
+  powershell -File ... -ModPath . -Profile Debug
+  powershell -File ... -ModPath . -Remove [-Profile Debug]
+  powershell -File ... -Log [-Profile Debug]
 #>
 [CmdletBinding()]
 param(
   [string]$ModPath = '.',
   [switch]$Copy,
   [switch]$Remove,
-  [switch]$Log
+  [switch]$Log,
+  # r2modman profile to install into instead of the game's own Mods folder (e.g. Debug).
+  [string]$Profile
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,10 +35,36 @@ function Get-ModsDir {
   return Join-Path $env:APPDATA 'Balatro/Mods'
 }
 
-$modsDir = Get-ModsDir
-if (-not (Test-Path $modsDir)) {
-  Write-Warning "Mods folder not found at '$modsDir'. Install Lovely and Steamodded and run the game once, or set BALATRO_MODS_DIR."
-  exit 1
+function Get-R2ProfileDir([string]$name) {
+  $data = if ($env:R2MODMAN_DATA_DIR) { $env:R2MODMAN_DATA_DIR }
+          elseif ($IsMacOS) { Join-Path $HOME 'Library/Application Support/r2modmanPlus-local' }
+          elseif ($IsLinux) { Join-Path $HOME '.config/r2modmanPlus-local' }
+          else { Join-Path $env:APPDATA 'r2modmanPlus-local' }
+  return Join-Path $data "Balatro/profiles/$name"
+}
+
+function Get-ModId([string]$dir) {
+  foreach ($file in Get-ChildItem -Path $dir -Filter '*.json' -File) {
+    try { $meta = Get-Content $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json } catch { continue }
+    if ($meta.main_file) { return $meta.id }
+  }
+  throw 'No Steamodded metadata file found in the mod folder.'
+}
+
+if ($Profile) {
+  $profileDir = Get-R2ProfileDir $Profile
+  if (-not (Test-Path $profileDir)) {
+    Write-Warning "r2modman profile '$Profile' for Balatro not found at '$profileDir'. Create it in r2modman (game Balatro, profile '$Profile', install Steamodded), or set R2MODMAN_DATA_DIR if r2modman uses another data folder."
+    exit 1
+  }
+  $modsDir = Join-Path $profileDir 'mods'
+  New-Item -ItemType Directory -Path $modsDir -Force | Out-Null
+} else {
+  $modsDir = Get-ModsDir
+  if (-not (Test-Path $modsDir)) {
+    Write-Warning "Mods folder not found at '$modsDir'. Install Lovely and Steamodded and run the game once, or set BALATRO_MODS_DIR."
+    exit 1
+  }
 }
 
 if ($Log) {
@@ -37,19 +72,18 @@ if ($Log) {
   $latest = Get-ChildItem -Path $logDir -File -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
   if (-not $latest) { Write-Warning "No Lovely log found in '$logDir'."; exit 1 }
   Write-Host "== $($latest.FullName)"
-  Get-Content $latest.FullName -Tail 200 -Encoding UTF8
+  Get-Content $latest.FullName -Tail 200
   exit 0
 }
 
 $mod = (Resolve-Path $ModPath).Path
-$metaFile = Get-ChildItem -Path $mod -Filter '*.json' -File |
-  Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).main_file } | Select-Object -First 1
-if (-not $metaFile) { Write-Error 'No Steamodded metadata file found in the mod folder.' }
-$id = (Get-Content $metaFile.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).id
+
+$id = Get-ModId $mod
 $target = Join-Path $modsDir $id
 
 if (Test-Path $target) {
   $item = Get-Item $target -Force
+  # Delete a link itself, never what it points to.
   if ($item.LinkType) { $item.Delete() } else { Remove-Item $target -Recurse -Force }
   Write-Host "Removed $target"
 }

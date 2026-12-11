@@ -4,7 +4,8 @@
   and links BalatroKit as the submodule external/BalatroKit.
 .DESCRIPTION
   Does not create the GitHub repository and does not push: paws-setup does that after the person's explicit yes.
-  Existing files are never overwritten.
+  Existing files are never overwritten. When the r2modman test profile (-TestProfile, default
+  Debug) exists for Balatro, the new mod is linked into it through install-mod.
 .EXAMPLE
   pwsh -File BalatroKit/skills/create-mod/scripts/create-mod.ps1 -ModPath Balatro_Mods/Balatro-LuckyCat `
     -ModName LuckyCat -Prefix lcat -Description "A joker that ..."
@@ -16,7 +17,8 @@ param(
   [Parameter(Mandatory)][ValidatePattern('^[a-z][a-z0-9_]{1,11}$')][string]$Prefix,
   [Parameter(Mandatory)][ValidateLength(1, 250)][string]$Description,
   [string]$DisplayName,
-  [string]$KitUrl = 'https://github.com/OsmarBriones/BalatroKit.git'
+  [string]$KitUrl = 'https://github.com/OsmarBriones/BalatroKit.git',
+  [string]$TestProfile = 'Debug'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -78,6 +80,10 @@ try {
   if (-not (Test-Path '.git')) { git init -b main | Out-Null }
   if (-not (Test-Path 'external/BalatroKit')) {
     git submodule add $KitUrl external/BalatroKit
+  }
+  if ($TestProfile) {
+    # Like RepoKit's PostBuild: only when the profile exists; a missing one is a warning, not a failure.
+    & (Join-Path $PSScriptRoot '../../install-mod/scripts/install-mod.ps1') -ModPath $mod -Profile $TestProfile
   }
   Write-Host "Mod '$DisplayName' ($id, prefix $Prefix) is ready in $mod." -ForegroundColor Green
   Write-Host 'Next: luacheck . && busted, then the PAWS definition phase.'
