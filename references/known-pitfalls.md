@@ -11,6 +11,7 @@ mod and before finishing a task; add an entry when a new problem costs time.
 | 2x asset not exactly double the 1x one | Sprites look blurry or misaligned; `package-mod` checks it |
 | Same `prefix` in two mods | Keys collide; `package-mod` checks the sibling mods |
 | Committing extracted game code | Never: it is copyrighted. Read it in `reference/` only |
-| Linking the whole repository into the Mods folder loads extra `.json` files | Keep only the SMODS metadata `.json` at the repository root (PAWS files live under `.paws/`); if a conflict appears, use `install-mod -Copy` |
+| Linking the whole repository into the Mods folder loads extra `.json` files | Steamodded logs "Found invalid metadata JSON file ..., ignoring" for `.paws/*.json` and `.claude/*.json`: harmless. Keep only the SMODS metadata `.json` at the repository root; if a real conflict appears, use `install-mod -Copy` |
+| Looking for Lovely's `version.dll` | Since Lovely 0.10 the Windows file next to `Balatro.exe` is `winmm.dll` (older releases used `version.dll`); deleting it uninstalls Lovely |
 | `math.random` in effects | Breaks seeded runs; use `pseudorandom` with a key |
 | Lua 5.2+ syntax (`goto`, `//`, `<const>`) | Balatro runs LuaJIT (5.1): `luacheck` with `std = "luajit"` catches it |

@@ -29,7 +29,7 @@ $meta = $null
 $metaFile = $null
 foreach ($file in $metaFiles) {
   try {
-    $candidate = Get-Content $file.FullName -Raw | ConvertFrom-Json
+    $candidate = Get-Content $file.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
     if ($candidate.PSObject.Properties.Name -contains 'main_file') { $meta = $candidate; $metaFile = $file; break }
   } catch { Fail "Invalid JSON in $($file.Name): $($_.Exception.Message)" }
 }
@@ -55,7 +55,7 @@ if (-not $meta) {
     if ($sibling.FullName -eq $mod) { continue }
     foreach ($other in Get-ChildItem -Path $sibling.FullName -Filter '*.json' -File -ErrorAction SilentlyContinue) {
       try {
-        $otherMeta = Get-Content $other.FullName -Raw | ConvertFrom-Json
+        $otherMeta = Get-Content $other.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
         if ($otherMeta.main_file -and $otherMeta.prefix -eq $meta.prefix) { Fail "Prefix '$($meta.prefix)' is already used by $($sibling.Name)." }
       } catch { }
     }
@@ -79,13 +79,14 @@ if (-not (Test-Path (Join-Path $mod 'localization/en-us.lua')) -and -not (Test-P
 }
 
 # --- Assets: every 1x file needs a 2x twin of exactly double size --------------
-$oneX = Join-Path $mod 'assets/1x'
+$oneX = [System.IO.Path]::GetFullPath((Join-Path $mod 'assets/1x'))
 $twoX = Join-Path $mod 'assets/2x'
 if (Test-Path $oneX) {
   Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
   $canMeasure = [bool]('System.Drawing.Image' -as [type])
   foreach ($image in Get-ChildItem -Path $oneX -File -Recurse) {
-    $relative = [System.IO.Path]::GetRelativePath($oneX, $image.FullName)
+    # Substring, not [IO.Path]::GetRelativePath: Windows PowerShell 5.1 lacks it.
+    $relative = $image.FullName.Substring($oneX.Length).TrimStart('\', '/')
     $twin = Join-Path $twoX $relative
     if (-not (Test-Path $twin)) { Fail "assets/2x/$relative is missing (twin of assets/1x/$relative)."; continue }
     if ($canMeasure -and $image.Extension -eq '.png') {

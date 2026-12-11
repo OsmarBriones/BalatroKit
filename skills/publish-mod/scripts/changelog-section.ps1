@@ -7,7 +7,7 @@ param(
   [Parameter(Mandatory)][string]$Version
 )
 $base = $Version -replace '-rc\.\d+$', ''
-$lines = Get-Content (Join-Path $ModPath 'CHANGELOG.md')
+$lines = Get-Content (Join-Path $ModPath 'CHANGELOG.md') -Encoding UTF8
 $inside = $false
 $out = foreach ($line in $lines) {
   if ($line -match '^## \[(.+?)\]') {

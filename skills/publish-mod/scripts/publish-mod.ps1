@@ -19,6 +19,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# UTF-8 without BOM on every PowerShell: Windows PowerShell 5.1's Set-Content writes the ANSI code page.
+function Write-Utf8NoBom([string]$Path, [string]$Text) {
+  [System.IO.File]::WriteAllText($Path, $Text, [System.Text.UTF8Encoding]::new($false))
+}
 $mod = (Resolve-Path $ModPath).Path
 Push-Location $mod
 try {
@@ -29,18 +33,17 @@ try {
 
   if ($Candidate -eq 0) {
     $changelogPath = Join-Path $mod 'CHANGELOG.md'
-    $changelog = Get-Content $changelogPath -Raw
+    $changelog = Get-Content $changelogPath -Raw -Encoding UTF8
     if ($changelog -notmatch '## \[Unreleased\]\s*\r?\n\s*(###|\S)') { throw 'CHANGELOG.md has no entries under [Unreleased].' }
     $date = Get-Date -Format 'yyyy-MM-dd'
     $changelog = $changelog -replace '## \[Unreleased\]', "## [Unreleased]`n`n## [$Version] - $date"
-    Set-Content -Path $changelogPath -Value $changelog.TrimEnd() -NoNewline
-    Add-Content -Path $changelogPath -Value ''
+    Write-Utf8NoBom $changelogPath ($changelog.TrimEnd() + "`n")
 
     $metaFile = Get-ChildItem -Path $mod -Filter '*.json' -File |
-      Where-Object { (Get-Content $_.FullName -Raw | ConvertFrom-Json).main_file } | Select-Object -First 1
-    $raw = Get-Content $metaFile.FullName -Raw
+      Where-Object { (Get-Content $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).main_file } | Select-Object -First 1
+    $raw = Get-Content $metaFile.FullName -Raw -Encoding UTF8
     $raw = $raw -replace '("version"\s*:\s*")[^"]*(")', "`${1}$Version`${2}"
-    Set-Content -Path $metaFile.FullName -Value $raw -NoNewline
+    Write-Utf8NoBom $metaFile.FullName $raw
   }
 
   & (Join-Path $PSScriptRoot '../../package-mod/scripts/package-mod.ps1') -ModPath $mod -DryRun
